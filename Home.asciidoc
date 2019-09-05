@@ -1,0 +1,66 @@
+zeekooper维护的高可用分布式mongo同步mongo/kafka
+
+1. 本框架是在单机版的基础上通过zookeeper进行了HA的改造，提供了
+ 1.1 故障转移，异常节点任务自动切换
+ 1.2 zookeeper 配置管理后台，支持任务的启动、停止、重启，任务节点的新增、删除、修改
+
+2. 知识点
+springboot     spring微服务框架
+zookeeper      分布式协调集群
+curator        zookeeper框架高级API
+guava          google java工具包
+ringbuffer     环形队列
+mongodb        nosql数据库
+jquery         js框架
+ztree          js树形插件
+
+3. 项目
+ hamo2mo           工作任务项目
+ hamo2moManager    节点管理项目
+ 
+4. 配置信息
+ 任务项目：
+   config.json
+     {
+       # zookeeper 集群地址
+       strZKClientDomain:"192.168.0.121:2181",  
+       # 根节点名称
+       strRootNodeName:"MM"
+     }
+
+ 管理项目：
+   application.yml
+    # 服务端口
+	server:
+	  port: 8181
+	#日志配置信息
+	logging:
+	  config: classpath:logback-spring.xml
+	# zookeeper 集群地址
+	zk:
+	  strClientDomain: "192.168.0.121:2181"
+	  sessionTimeoutMs: 60000
+	  connectionTimeoutMs: 60000
+	  sleepTimeMs: 1000
+	  maxRetries: 3
+    # 任务节点树本地缓存时间
+	treeCache:
+	  treeCacheTime: 10
+    # 线程池配置（处理zookeeper事件任务线程）
+	threadPool:
+	  corePoolSize: 5
+	  maxPoolSize: 10
+	  queueSize: 100
+    # 调度线程配置（防止进程异常未通知到的补全机制）
+	scheduled:
+	  delayTime: 10
+	  scheduledTime: 60
+
+5. 管理后台访问
+http://127.0.0.1:8181/zk/node
+
+  未启动节点：正常颜色
+  运行节点：  绿色
+  异常节点：  红色
+  
+  如果存在异常节点，会自动展开异常节点
